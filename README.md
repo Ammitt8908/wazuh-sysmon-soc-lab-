@@ -46,6 +46,7 @@ From my **Kali Linux** VM, I first ran `ping -c 3 192.168.31.44` to make sure Ka
 ### Step B: Checking User & Admin Accounts on Windows-Lab
 Attackers who get access to a computer often check which user accounts exist and who has Administrator rights (known in MITRE ATT&CK as **Account Discovery: Local Account — T1087.001**). To simulate this on **Windows-Lab**, I opened PowerShell and ran:
 
+![Wazuh Account Discovery Detection](images/04-wazuh-account-discovery-detection.png)
 ```powershell
 net user
 net localgroup administrators
