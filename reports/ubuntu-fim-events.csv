@@ -1,0 +1,4 @@
+timestamp,agent.name,syscheck.path,syscheck.event,rule.description,rule.level,rule.id
+"Dec 17, 2026 @ 18:49:14.350",ubuntu-lab,/home/amit/fim-test/secret.txt,deleted,File deleted.,7,553
+"Dec 17, 2026 @ 18:48:40.790",ubuntu-lab,/home/amit/fim-test/secret.txt,modified,Integrity checksum changed.,7,550
+"Dec 17, 2026 @ 18:47:49.460",ubuntu-lab,/home/amit/fim-test/secret.txt,added,File added to the system.,5,554
