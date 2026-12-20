@@ -1,4 +1,4 @@
-# Home SOC Detection Lab: Wazuh SIEM, Sysmon, and Kali Linux
+# Home SOC Detection Lab: Wazuh SIEM, Sysmon, Ubuntu Linux, and Kali Linux
 
 This is a hands-on Security Operations Center (SOC) home lab I built in **Oracle VirtualBox**. The goal of this project is to show how a security analyst monitors a Windows computer for suspicious activity, collects detailed system logs, simulates basic attacker reconnaissance, and investigates alerts inside a SIEM dashboard.
 
@@ -50,3 +50,45 @@ Attackers who get access to a computer often check which user accounts exist and
 ```powershell
 net user
 net localgroup administrators
+```
+
+---
+
+## 4. Multi-OS Hardening, Auth Monitoring, and Real-Time FIM (Wazuh v4.14.5)
+
+Expanded the VirtualBox SOC lab from Windows-only monitoring to a multi-OS setup covering **Windows-Lab (`001`)** and **ubuntu-lab (`002`, Ubuntu 24.04.5 LTS)** in Wazuh `v4.14.5`.
+
+### A. Windows Agent Overview & Sysmon Verification
+Confirmed active Windows telemetry (`wazuhsvc`, `eventlog`, and `Sysmon64` running with live Event ID `11` file-creation logs) alongside the **CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0** baseline (**26%** score — 123 passed, 349 failed).
+
+![Windows-Lab Wazuh Overview](images/windows-agent-overview.png)
+![Windows Sysmon and Wazuh Services](images/windows-sysmon-services.png)
+
+### B. Ubuntu 24.04 Agent, Vulnerabilities & CIS Benchmark
+Onboarded `ubuntu-lab (002)` running **Ubuntu 24.04.5 LTS**. Initial scans flagged **47 Critical**, **427 High**, and **716 Medium** package vulnerabilities, plus a **47%** score on the **CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0** (112 passed, 125 failed).
+
+![Ubuntu 24.04 Wazuh Overview](images/ubuntu-agent-overview.png)
+
+### C. Linux Authentication & Threat Hunting Dashboard
+Monitored `pam`, `sudo`, `sshd`, and `invalid_login` alert groups inside Threat Hunting (**290** total alerts, **2** authentication failures, **2** authentication successes).
+
+![Ubuntu Authentication and Threat Hunting Dashboard](images/ubuntu-auth-threat-hunting.png)
+
+### D. Real-Time File Integrity Monitoring (FIM) Investigation
+Tested real-time `syscheck` monitoring on `/home/amit/fim-test/secret.txt` on `ubuntu-lab`, capturing the full file lifecycle:
+
+| Timestamp | Action | Rule ID | Level | Description |
+| :--- | :--- | :---: | :---: | :--- |
+| `Dec 17, 2026 @ 18:47:49.460` | `added` | `554` | 5 | File added to the system. |
+| `Dec 17, 2026 @ 18:48:40.790` | `modified` | `550` | 7 | Integrity checksum changed. |
+| `Dec 17, 2026 @ 18:49:14.350` | `deleted` | `553` | 7 | File deleted. |
+
+![Ubuntu File Integrity Monitoring Events](images/ubuntu-fim-events.png)
+
+Inspecting **Rule `550`** in Wazuh Discover confirmed `realtime` detection, changed attributes (`size`, `mtime`, `md5`, `sha1`, `sha256`), file size growth (`18` → `38` bytes), the exact line diff (`> Unauthorized change`), and compliance/framework mappings (**MITRE ATT&CK `T1565.001`** — *Stored Data Manipulation* / *Impact*, **NIST 800-53 `SI.7`**, **PCI DSS `11.5`**).
+
+![Wazuh Rule 550 Real-Time Diff and MITRE Mapping](images/ubuntu-fim-rule550-diff.png)
+
+### E. Exported Reports & Raw Evidence
+* [Ubuntu Threat Hunting & CIS Report (PDF)](reports/ubuntu-threat-hunting-cis-report.pdf)
+* [Ubuntu FIM Events Export (CSV)](reports/ubuntu-fim-events.csv)
